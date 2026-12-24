@@ -1,11 +1,19 @@
 import { Manifest } from 'c2pa-react-component-types';
 import { shortenDid } from '../helper/getCawgCredentials';
-import { getConsents, getRegistryLinks } from '../helper/getConsents';
+import { CONSENT_STATUS_LABELS, getConsents, getRegistryLinks, type ConsentCheck } from '../helper/getConsents';
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? iso : date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 }
+
+const STATUS_CLASSES: Record<ConsentCheck['status'], string> = {
+  valid: 'cawg-trust-badge cawg-trust-verified',
+  unconfirmed: 'cawg-trust-badge cawg-trust-pending',
+  withdrawn: 'cawg-trust-badge cawg-trust-unverified',
+  invalid: 'cawg-trust-badge cawg-trust-unverified',
+};
+const MARKS = { ok: '✓', warning: '?', bad: '✗', withdrawn: '✗' };
 
 const isHttps = (url: string) => url.startsWith('https://');
 
@@ -26,7 +34,10 @@ export function ConsentAndRegistries({ manifest }: { manifest: Manifest }) {
                 <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                   <div className="cawg-identity-name">{consent.statement ?? 'Consent'}</div>
                   {(consent.name || consent.subject) && (
-                    <div className="cawg-identity-provider">{consent.name ?? shortenDid(consent.subject!)}</div>
+                    <div className="cawg-identity-provider">
+                      {consent.name ?? shortenDid(consent.subject!)}
+                      {consent.name && !consent.check?.signer && ' (name not confirmed)'}
+                    </div>
                   )}
                   {consent.terms.map(({ label, value }) => (
                     <div key={label} className="cawg-identity-meta">{label}: {value}</div>
@@ -42,13 +53,24 @@ export function ConsentAndRegistries({ manifest }: { manifest: Manifest }) {
                       {consent.record}
                     </a>
                   )}
+                  {consent.check && (
+                    <>
+                      <span className={STATUS_CLASSES[consent.check.status]}>{CONSENT_STATUS_LABELS[consent.check.status]}</span>
+                      {consent.check.checks.map(({ outcome, text }, n) => (
+                        <div key={n} className="cawg-identity-meta">{MARKS[outcome]} {text}</div>
+                      ))}
+                    </>
+                  )}
                 </div>
               </div>
             ))}
           </div>
-          <div className="cawg-identity-meta">
-            As stated in the file. The consent signatures, and whether consent was withdrawn, were not checked.
-          </div>
+          {consents.some(consent => !consent.check) && (
+            <div className="cawg-identity-meta">
+              {consents.some(consent => consent.check) ? 'Where no result is shown, the' : 'The'} consent is as stated in the file. Its
+              signatures, and whether it was withdrawn, were not checked.
+            </div>
+          )}
         </>
       )}
 

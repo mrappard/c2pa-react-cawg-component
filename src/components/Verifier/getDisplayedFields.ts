@@ -1,6 +1,6 @@
 import type { ManifestEntry, VerificationOutcome } from 'c2pa-react-component-types';
 import { getBestUserName, type VerifiedIdentitiesObject } from '../Cawg/helper/getBestUserName';
-import { getConsents, getRegistryLinks } from '../Cawg/helper/getConsents';
+import { CONSENT_STATUS_LABELS, getConsents, getRegistryLinks } from '../Cawg/helper/getConsents';
 import { getSignerPayload, type TrustRegistryEntry } from '../Cawg/helper/getSignerPayload';
 import { IDENTITY_TYPE_LABELS, ROLE_LABELS, SIG_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from '../Cawg/helper/labels';
 
@@ -144,7 +144,7 @@ function cawgFields(entry: ManifestEntry): Pick<DisplayedGroup, 'cawg' | 'trustR
       consents.length > 1 ? `Consent ${i + 1}` : 'Consent',
       [
         consent.statement,
-        consent.name && `Name: ${consent.name}`,
+        consent.name && `Name: ${consent.name}${consent.check?.signer ? '' : ' (not confirmed)'}`,
         consent.subject && `Person: ${consent.subject}`,
         consent.requestedBy && `Requested by: ${consent.requestedBy}`,
         ...consent.terms.map(({ label, value }) => `${label}: ${value}`),
@@ -152,7 +152,9 @@ function cawgFields(entry: ManifestEntry): Pick<DisplayedGroup, 'cawg' | 'trustR
         consent.signedWith && `Signed with: ${consent.signedWith}`,
         consent.validUntil && `Valid until ${formatDate(consent.validUntil)}`,
         consent.record && `Record: ${consent.record}`,
-        'Signatures and withdrawal not checked',
+        ...(consent.check
+          ? [`Result: ${CONSENT_STATUS_LABELS[consent.check.status]}`, ...consent.check.checks.map(({ text }) => `- ${text}`)]
+          : ['Signatures and withdrawal not checked']),
       ]
         .filter(Boolean)
         .join('\n'),
