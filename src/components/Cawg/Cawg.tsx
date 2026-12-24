@@ -45,6 +45,8 @@ const KNOWN_ASSERTIONS = [
   'cawg.identity',
   'cawg.training-mining',
   'cawg.metadata',
+  'cawg.consent',
+  'cawg.registry',
   'cawg.creator',
   'cawg.contributor',
   'cawg.editor',
@@ -89,7 +91,9 @@ export function createCAWGManifest(options: CawgManifestOptions = {}): PluginC2P
     const hasCawgData =
       activeManifest.assertions?.['cawg.identity'] != null ||
       activeManifest.assertions?.['cawg.training-mining'] != null ||
-      activeManifest.assertions?.['cawg.metadata'] != null;
+      activeManifest.assertions?.['cawg.metadata'] != null ||
+      activeManifest.assertions?.['cawg.consent'] != null ||
+      activeManifest.assertions?.['cawg.registry'] != null;
 
     if (!hasCawgData) return null;
 

@@ -1,6 +1,7 @@
 import { CAWG_Header } from "../../CAWG_Header";
 import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
+import { ConsentAndRegistries } from "../ConsentAndRegistries";
 import { getCreatorName } from "../../helper/getCreatorName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
 import { ROLE_LABELS, IDENTITY_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from "../../helper/labels";
@@ -117,6 +118,8 @@ export default function CAWGL2({ className, manifest, moreInfo }: CAWGL2Props) {
           </div>
         </>
       )}
+
+      <ConsentAndRegistries manifest={manifest} />
 
       {Object.keys(trainingEntries).length > 0 && (
         <>

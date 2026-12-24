@@ -1,5 +1,6 @@
 import type { ManifestEntry, VerificationOutcome } from 'c2pa-react-component-types';
 import { getBestUserName, type VerifiedIdentitiesObject } from '../Cawg/helper/getBestUserName';
+import { getConsents, getRegistryLinks } from '../Cawg/helper/getConsents';
 import { getSignerPayload, type TrustRegistryEntry } from '../Cawg/helper/getSignerPayload';
 import { IDENTITY_TYPE_LABELS, ROLE_LABELS, SIG_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from '../Cawg/helper/labels';
 
@@ -136,6 +137,28 @@ function cawgFields(entry: ManifestEntry): Pick<DisplayedGroup, 'cawg' | 'trustR
   identities.forEach((identity, i) =>
     identityFields(fields, identity, metadata, identities.length > 1 ? `Identity ${i + 1}: ` : ''),
   );
+
+  const consents = getConsents(assertions);
+  consents.forEach((consent, i) =>
+    fields.add(
+      consents.length > 1 ? `Consent ${i + 1}` : 'Consent',
+      [
+        consent.statement,
+        consent.name && `Name: ${consent.name}`,
+        consent.subject && `Person: ${consent.subject}`,
+        consent.requestedBy && `Requested by: ${consent.requestedBy}`,
+        ...consent.terms.map(({ label, value }) => `${label}: ${value}`),
+        consent.signedOn && `Signed ${formatDate(consent.signedOn)}`,
+        consent.signedWith && `Signed with: ${consent.signedWith}`,
+        consent.validUntil && `Valid until ${formatDate(consent.validUntil)}`,
+        consent.record && `Record: ${consent.record}`,
+        'Signatures and withdrawal not checked',
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    ),
+  );
+  fields.add('Registry entries', getRegistryLinks(assertions).join('\n'));
 
   const training = assertions['cawg.training-mining'];
   if (isObj(training) && isObj(training.entries)) {
