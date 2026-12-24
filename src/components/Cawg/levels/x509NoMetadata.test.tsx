@@ -36,4 +36,36 @@ describe('CAWG levels with an X.509 identity and no cawg.metadata', () => {
   ])('%s renders without throwing', (_, Level) => {
     expect(() => render(<Level manifest={manifest} />)).not.toThrow();
   });
+
+  const withIdentity = (identity: object, metadata?: object) =>
+    ({
+      ...manifest,
+      assertions: {
+        'cawg.identity': { ...manifest.assertions?.['cawg.identity'], ...identity },
+        ...(metadata && { 'cawg.metadata': metadata }),
+      },
+    }) as unknown as Manifest;
+
+  describe.each([
+    ['L1', CAWGL1],
+    ['L2', CAWGL2],
+    ['L3', CAWGL3],
+  ])('%s name', (_, Level) => {
+    const shownName = (m: Manifest) =>
+      render(<Level manifest={m} />).container.querySelector('.cawg-creators-name')?.textContent;
+    const signature_info = { common_name: 'Ada Lovelace', issuer: 'Example Org' };
+
+    it('is the certificate name', () => {
+      expect(shownName(withIdentity({ signature_info }))).toBe('Ada Lovelace');
+    });
+    it('is the certificate organization when the certificate has no name', () => {
+      expect(shownName(withIdentity({ signature_info: { issuer: 'Example Org' } }))).toBe('Example Org');
+    });
+    it('stays dc:creator when there is one', () => {
+      expect(shownName(withIdentity({ signature_info }, { 'dc:creator': 'Grace Hopper' }))).toBe('Grace Hopper');
+    });
+    it('is Unknown when nothing names the signer', () => {
+      expect(shownName(manifest)).toBe('Unknown');
+    });
+  });
 });

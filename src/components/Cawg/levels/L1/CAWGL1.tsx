@@ -1,7 +1,7 @@
 import { CAWG_Header } from "../../CAWG_Header";
 import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
-import { getBestUserName } from "../../helper/getBestUserName";
+import { getCreatorName } from "../../helper/getCreatorName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
 import { ROLE_LABELS } from "../../helper/labels";
 import { useTrustRegistrySummary } from "../../helper/trqp";
@@ -18,7 +18,7 @@ export function CAWGL1({ className, manifest, moreInfo }: CAWGL1Props) {
   const title = manifest.title;
   const claimGenerator = manifest.claimGenerator ?? manifest.claimGeneratorInfo?.[0]?.name ?? 'Unknown';
   
-  const creatorName = getBestUserName(manifest.assertions?.['cawg.identity']?.verifiedIdentities, manifest.assertions?.["cawg.metadata"]);
+  const creatorName = getCreatorName(manifest);
 
   const initials = claimGenerator.split(' ').filter(Boolean).map((n: string) => n[0].toUpperCase()).join('') || '?';
 
