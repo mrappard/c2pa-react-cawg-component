@@ -3,19 +3,10 @@ import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
 import { getBestUserName } from "../../helper/getBestUserName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
+import { ROLE_LABELS } from "../../helper/labels";
 import { useTrustRegistrySummary } from "../../helper/trqp";
 
 const couldNotVerify = "Identity Unable to be Verified by Trust Registry";
-
-const ROLE_LABELS: Record<string, string> = {
-  'cawg.creator': 'Creator',
-  'cawg.contributor': 'Contributor',
-  'cawg.editor': 'Editor',
-  'cawg.producer': 'Producer',
-  'cawg.publisher': 'Publisher',
-  'cawg.sponsor': 'Sponsor',
-  'cawg.translator': 'Translator',
-};
 
 export interface CAWGL1Props {
   manifest: Manifest;

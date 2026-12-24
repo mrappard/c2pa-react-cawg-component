@@ -111,6 +111,28 @@ const CAWGWithCredentials = createCAWGManifest({
 
 The credentials come from c2pa-rs's decoded identity assertions (`core.decode_identity_assertions`). The validity badge only compares the current time with `validFrom`/`validUntil`; the credential's validation status codes come from the SDK. `getCawgCredentials(manifest)` returns the same data for custom displays.
 
+## Verifier (experimental)
+
+On the `experimental/verifier` branch only; not published.
+
+`Verifier` is a panel with two options, text or media. It shows each result in the view you give it, then repeats what the C2PA and CAWG components display as read-only text boxes at the bottom. It has no C2PA validator of its own: `verify` returns the results.
+
+```tsx
+import { C2paManifest } from "c2pa-react-component";
+import { CAWGManifest, Verifier } from "c2pa-react-cawg-component";
+
+<Verifier
+  verify={async (input) => {
+    // input is { kind: "text", text } or { kind: "media", file }
+    const outcome = await myValidator(input);
+    return [{ id: "1", tone: "good", heading: "Verified", outcome }];
+  }}
+  renderOutcome={(outcome) => <C2paManifest manifest={outcome} level={2} plugin={[CAWGManifest]} />}
+/>
+```
+
+`DisplayedFields` is the text boxes alone (`<DisplayedFields outcome={outcome} />`), and `getDisplayedFields(outcome)` returns the same labels and values as data. The utopia-verifier app uses all of this with c2pa-rs in the browser.
+
 ## Trust registry (TRQP)
 
 Level 2 and level 3 render a `TrustBadge` next to verified identities, showing whether the manifest's issuer is recognized by a [TRQP](https://creator-assertions.github.io/) trust registry.

@@ -4,49 +4,13 @@ import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
 import { getBestUserName } from "../../helper/getBestUserName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
+import { ROLE_LABELS, IDENTITY_TYPE_LABELS, TRAINING_LABELS, USE_LABELS, SIG_TYPE_LABELS } from "../../helper/labels";
 import { TrustRegistryRow, TrustRegistrySummaryBadge } from "../../helper/TrustBadge";
-
-const ROLE_LABELS: Record<string, string> = {
-  'cawg.creator': 'Creator',
-  'cawg.contributor': 'Contributor',
-  'cawg.editor': 'Editor',
-  'cawg.producer': 'Producer',
-  'cawg.publisher': 'Publisher',
-  'cawg.sponsor': 'Sponsor',
-  'cawg.translator': 'Translator',
-};
-
-const IDENTITY_TYPE_LABELS: Record<string, string> = {
-  'cawg.document_verification': 'ID Verified',
-  'cawg.web_site': 'Website',
-  'cawg.affiliation': 'Affiliation',
-  'cawg.social_media': 'Social Media',
-  'cawg.crypto_wallet': 'Crypto Wallet',
-};
-
-const TRAINING_LABELS: Record<string, string> = {
-  'cawg.data_mining': 'Data Mining',
-  'cawg.ai_inference': 'AI Inference',
-  'cawg.ai_training': 'AI Training',
-  'cawg.ai_generative_training': 'AI Generative Training',
-};
 
 const USE_CLASSES: Record<string, string> = {
   'allowed': 'cawg-use-badge cawg-use-allowed',
   'notAllowed': 'cawg-use-badge cawg-use-not-allowed',
   'constrained': 'cawg-use-badge cawg-use-constrained',
-};
-
-const USE_LABELS: Record<string, string> = {
-  'allowed': 'Allowed',
-  'notAllowed': 'Not Allowed',
-  'constrained': 'Constrained',
-};
-
-const SIG_TYPE_LABELS: Record<string, string> = {
-  'cawg.identity_claims_aggregation': 'Identity Claims Aggregation',
-  'cawg.x509.cose': 'X.509 Certificate',
-  'cawg.verifiable_credential_binding': 'Verifiable Credential',
 };
 
 function formatDate(iso: string): string {
