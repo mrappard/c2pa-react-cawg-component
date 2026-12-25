@@ -3,6 +3,7 @@ import { CredentialSection } from './CredentialSection';
 import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
 import { ConsentAndRegistries } from "../ConsentAndRegistries";
+import { DelegationSection } from "../DelegationSection";
 import { getCreatorName } from "../../helper/getCreatorName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
 import { ROLE_LABELS, IDENTITY_TYPE_LABELS, TRAINING_LABELS, USE_LABELS, SIG_TYPE_LABELS } from "../../helper/labels";
@@ -103,6 +104,8 @@ export default function CAWGL3({ className, manifest, moreInfo, showCredentials,
           ))}
         </div>
       )}
+
+      <DelegationSection identity={identityAssertion} />
 
       {identityAssertion && (
         <>

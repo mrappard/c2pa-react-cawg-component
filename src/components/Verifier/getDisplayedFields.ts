@@ -1,6 +1,7 @@
 import type { ManifestEntry, VerificationOutcome } from 'c2pa-react-component-types';
 import { getBestUserName, type VerifiedIdentitiesObject } from '../Cawg/helper/getBestUserName';
 import { CONSENT_STATUS_LABELS, getConsents, getRegistryLinks } from '../Cawg/helper/getConsents';
+import { DELEGATION_STATUS_LABELS, getDelegation } from '../Cawg/helper/getDelegation';
 import { getSignerPayload, type TrustRegistryEntry } from '../Cawg/helper/getSignerPayload';
 import { IDENTITY_TYPE_LABELS, ROLE_LABELS, SIG_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from '../Cawg/helper/labels';
 
@@ -95,6 +96,22 @@ function identityFields(fields: Fields, identity: Obj, metadata: Obj | undefined
   // getBestUserName sorts its input in place, so it gets a copy.
   const name = getBestUserName([...identities] as unknown as VerifiedIdentitiesObject[], metadata);
   if (name !== 'Unknown') fields.add(`${prefix}Name`, name);
+  const delegation = getDelegation(identity);
+  if (delegation) {
+    fields.add(
+      `${prefix}Signed by an agent`,
+      [
+        delegation.agent + (delegation.agentType ? ` (${delegation.agentType})` : ''),
+        delegation.agentId && `Agent’s ID: ${delegation.agentId}`,
+        delegation.from && delegation.until && `Permission from ${formatDate(delegation.from)} to ${formatDate(delegation.until)}`,
+        ...(delegation.check
+          ? [`Result: ${DELEGATION_STATUS_LABELS[delegation.check.status]}`, ...delegation.check.checks.map(({ text }) => `- ${text}`)]
+          : ['The permission was not checked']),
+      ]
+        .filter(Boolean)
+        .join('\n'),
+    );
+  }
   // An X.509 identity has no verified identities; the name is in its certificate.
   const certificate = isObj(identity.signature_info) ? identity.signature_info : undefined;
   fields.add(`${prefix}Certificate name`, str(certificate?.common_name));
