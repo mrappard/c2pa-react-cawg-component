@@ -3,6 +3,7 @@ import { Manifest } from 'c2pa-react-component-types';
 import "../styles/cawg.css";
 import { ConsentAndRegistries } from "../ConsentAndRegistries";
 import { DelegationSection } from "../DelegationSection";
+import { nameStatus, unprovenLabel } from "../../helper/getDelegation";
 import { getCreatorName } from "../../helper/getCreatorName";
 import { getSignerPayload } from "../../helper/getSignerPayload";
 import { ROLE_LABELS, IDENTITY_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from "../../helper/labels";
@@ -99,8 +100,9 @@ export default function CAWGL2({ className, manifest, moreInfo }: CAWGL2Props) {
               return (
                 <div key={i} className="cawg-identity-item">
                   <div style={{ flex: 1 }}>
-                    <div className="cawg-identity-type-label">{IDENTITY_TYPE_LABELS[type] ?? type}</div>
+                    <div className="cawg-identity-type-label">{unprovenLabel(identityAssertion, type) ?? IDENTITY_TYPE_LABELS[type] ?? type}</div>
                     {name && <div className="cawg-identity-name">{name}</div>}
+                    {name && nameStatus(identityAssertion) && <div className="cawg-identity-meta">{nameStatus(identityAssertion)}</div>}
                     {provider?.name && <div className="cawg-identity-provider">{provider.name}</div>}
                   </div>
                 </div>

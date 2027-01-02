@@ -55,6 +55,28 @@ describe('an identity that an agent signed for', () => {
     expect(screen.getByText('✓ It covers this file')).toBeInTheDocument();
   });
 
+  it.each([
+    ['confirmed', 'Alice Example, through Example Editing Agent (AI agent, name confirmed)', true],
+    ['provisional', 'Alice Example, through Example Editing Agent (AI agent, name provisionally confirmed)', true],
+    ['asserted', 'Alice Example, through Example Editing Agent (AI agent, name stated by the service only)', false],
+    ['undetermined', 'Alice Example, through Example Editing Agent (AI agent, name not confirmed)', false],
+  ] as const)('says beside the name that it is %s', (outcome, name, proven) => {
+    const data = identity();
+    setDelegationCheck(data, { ...VALID, person: { outcome, by: 'Example Office', checks: [{ outcome: 'ok', text: 'A reason' }] } });
+    expect(getCreatorName(manifest(data))).toBe(name);
+    expect(describeCawg([manifest(data) as unknown as ManifestEntry])?.includes('ID verified')).toBe(proven);
+    for (const Card of [CAWGL2, CAWGL3]) {
+      const { unmount } = render(<Card manifest={manifest(data)} />);
+      // In the section about the agent, and under the name in the list of identities
+      expect(screen.getAllByText(/^Name (provisionally |not )?confirmed$|^Name stated by the service only$/)).toHaveLength(2);
+      expect(screen.getByText('✓ A reason')).toBeInTheDocument();
+      expect(screen.queryByText('Stated identity') === null).toBe(proven);
+      expect(screen.queryByText('ID Verified') !== null).toBe(proven);
+      expect(screen.queryByText('By Example Office') !== null).toBe(proven);
+      unmount();
+    }
+  });
+
   it('is in the text boxes', () => {
     const data = identity();
     const outcome = { manifests: [], manifestStore: { activeManifest: 'm', manifests: { m: manifest(data) } } } as unknown as VerificationOutcome;

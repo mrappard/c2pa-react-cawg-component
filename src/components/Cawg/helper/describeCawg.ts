@@ -1,6 +1,6 @@
 import { ManifestEntry } from 'c2pa-react-component-types';
 import { getBestUserName, VerifiedIdentitiesObject } from './getBestUserName';
-import { throughAgent } from './getDelegation';
+import { nameIsProven, throughAgent } from './getDelegation';
 import { getSignerPayload } from './getSignerPayload';
 
 const ROLE_PHRASES: Record<string, string> = {
@@ -97,7 +97,7 @@ export function describeCawg(entries: ManifestEntry[]): string | undefined {
       ? roles.map(role => ROLE_PHRASES[role] ?? `${role.replace(/^cawg\./, '')} by`)
       : [metadataCreator ? 'Created by' : 'Signed by'];
 
-    const person = `${name}${describeVerification(identities)}${describeAffiliation(identities)}${throughAgent(identity)}`;
+    const person = `${name}${describeVerification(nameIsProven(identity) ? identities : identities.filter(i => i.type !== 'cawg.document_verification'))}${describeAffiliation(identities)}${throughAgent(identity)}`;
     for (const phrase of phrases) {
       const people = byRole.get(phrase) ?? [];
       if (!people.includes(person)) people.push(person);

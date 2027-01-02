@@ -9,6 +9,21 @@ export interface DelegationCheck {
   /** `valid`: all confirmed. `unconfirmed`: nothing is wrong, but something couldn't be confirmed. `invalid`: it doesn't hold for this file. */
   status: 'valid' | 'unconfirmed' | 'invalid';
   checks: { outcome: 'ok' | 'warning' | 'bad'; text: string }[];
+  /** Whether the file proves who the person is. Only with a `valid` permission, and if the app looked. */
+  person?: PersonCheck;
+}
+
+/** What checking the proof of the person's name found, by the outcomes of the CAWG ZCAP Delegation Profile. */
+export interface PersonCheck {
+  /**
+   * `confirmed`: by the issuer of a card or certificate in the file. `provisional`: the same, but a recent revocation may not
+   * show yet. `asserted`: only the service that handles the permission states the name. `undetermined`: there is a proof, and it
+   * couldn't be confirmed. `not_named`: the person isn't named.
+   */
+  outcome: 'confirmed' | 'provisional' | 'asserted' | 'undetermined' | 'not_named';
+  /** Who confirms the name. */
+  by?: string;
+  checks: DelegationCheck['checks'];
 }
 
 // Keyed by the assertion object itself: a field in it could be forged by whoever made the file.
@@ -24,6 +39,30 @@ export const DELEGATION_STATUS_LABELS: Record<DelegationCheck['status'], string>
   unconfirmed: 'Not confirmed',
   invalid: 'Not valid',
 };
+
+export const PERSON_LABELS: Record<PersonCheck['outcome'], string> = {
+  confirmed: 'Name confirmed',
+  provisional: 'Name provisionally confirmed',
+  asserted: 'Name stated by the service only',
+  undetermined: 'Name not confirmed',
+  not_named: 'Not named',
+};
+
+/** How sure the name of the person is, to show wherever the name is. Undefined if no agent signed, or nobody looked. */
+export function nameStatus(identity: unknown): string | undefined {
+  const person = getDelegation(identity)?.check?.person;
+  return person && person.outcome !== 'not_named' ? PERSON_LABELS[person.outcome] : undefined;
+}
+
+/** False if an agent signed for somebody whose name was looked into and isn't proven. */
+export function nameIsProven(identity: unknown): boolean {
+  const person = getDelegation(identity)?.check?.person;
+  return !person || person.outcome === 'confirmed' || person.outcome === 'provisional';
+}
+
+/** What to call a document check that nothing in the file proves, in place of "ID verified". */
+export const unprovenLabel = (identity: unknown, type: string) =>
+  type === 'cawg.document_verification' && !nameIsProven(identity) ? 'Stated identity' : undefined;
 
 const AGENT_TYPES: Record<string, string> = { 'cawg.ai_agent': 'AI agent', 'cawg.human': 'person', 'cawg.organization': 'organization' };
 
@@ -62,6 +101,11 @@ export function throughAgent(identity: unknown): string {
   const delegation = getDelegation(identity);
   if (!delegation) return '';
   const status = delegation.check?.status ?? 'unconfirmed';
-  const notes = [delegation.agentType, status === 'invalid' ? 'permission not valid' : status === 'unconfirmed' && 'permission not confirmed'].filter(Boolean);
+  const name = nameStatus(identity);
+  const notes = [
+    delegation.agentType,
+    status === 'invalid' ? 'permission not valid' : status === 'unconfirmed' && 'permission not confirmed',
+    name && name.charAt(0).toLowerCase() + name.slice(1),
+  ].filter(Boolean);
   return `, through ${delegation.agent}${notes.length ? ` (${notes.join(', ')})` : ''}`;
 }
