@@ -1,7 +1,7 @@
 import type { ManifestEntry, VerificationOutcome } from 'c2pa-react-component-types';
 import { getBestUserName, type VerifiedIdentitiesObject } from '../Cawg/helper/getBestUserName';
 import { CONSENT_STATUS_LABELS, getConsents, getRegistryLinks } from '../Cawg/helper/getConsents';
-import { DELEGATION_STATUS_LABELS, getDelegation } from '../Cawg/helper/getDelegation';
+import { DELEGATION_STATUS_LABELS, getDelegation, nameIsProven, nameStatus, PERSON_LABELS, unprovenLabel } from '../Cawg/helper/getDelegation';
 import { getSignerPayload, type TrustRegistryEntry } from '../Cawg/helper/getSignerPayload';
 import { IDENTITY_TYPE_LABELS, ROLE_LABELS, SIG_TYPE_LABELS, TRAINING_LABELS, USE_LABELS } from '../Cawg/helper/labels';
 
@@ -95,7 +95,8 @@ function identityFields(fields: Fields, identity: Obj, metadata: Obj | undefined
 
   // getBestUserName sorts its input in place, so it gets a copy.
   const name = getBestUserName([...identities] as unknown as VerifiedIdentitiesObject[], metadata);
-  if (name !== 'Unknown') fields.add(`${prefix}Name`, name);
+  const sure = nameStatus(identity);
+  if (name !== 'Unknown') fields.add(`${prefix}Name`, sure ? `${name}\n${sure}` : name);
   const delegation = getDelegation(identity);
   if (delegation) {
     fields.add(
@@ -105,7 +106,16 @@ function identityFields(fields: Fields, identity: Obj, metadata: Obj | undefined
         delegation.agentId && `Agent’s ID: ${delegation.agentId}`,
         delegation.from && delegation.until && `Permission from ${formatDate(delegation.from)} to ${formatDate(delegation.until)}`,
         ...(delegation.check
-          ? [`Result: ${DELEGATION_STATUS_LABELS[delegation.check.status]}`, ...delegation.check.checks.map(({ text }) => `- ${text}`)]
+          ? [
+              `Result: ${DELEGATION_STATUS_LABELS[delegation.check.status]}`,
+              ...delegation.check.checks.map(({ text }) => `- ${text}`),
+              ...(delegation.check.person
+                ? [
+                    `The person: ${PERSON_LABELS[delegation.check.person.outcome]}${delegation.check.person.by && nameIsProven(identity) ? ` by ${delegation.check.person.by}` : ''}`,
+                    ...delegation.check.person.checks.map(({ text }) => `- ${text}`),
+                  ]
+                : []),
+            ]
           : ['The permission was not checked']),
       ]
         .filter(Boolean)
@@ -129,7 +139,7 @@ function identityFields(fields: Fields, identity: Obj, metadata: Obj | undefined
     const provider = isObj(verified.provider) ? str(verified.provider.name) : undefined;
     const verifiedAt = str(verified.verifiedAt);
     fields.add(
-      `${prefix}${IDENTITY_TYPE_LABELS[type] ?? type}`,
+      `${prefix}${unprovenLabel(identity, type) ?? IDENTITY_TYPE_LABELS[type] ?? type}`,
       [
         str(verified.name) ?? str(verified.username) ?? str(verified.address),
         provider && `via ${provider}`,
